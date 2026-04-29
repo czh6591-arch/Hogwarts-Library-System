@@ -314,16 +314,34 @@ class DatabaseManager:
             cover_url=row['cover_url']
         ) for row in rows]
 
-    def borrow_book(self, book_id: int, user_name: str) -> bool:
+    def has_borrowed_book(self, book_id: int, user_name: str) -> bool:
         conn = self._get_connection()
         cursor = conn.cursor()
+        
+        cursor.execute('''
+            SELECT COUNT(*) as count FROM borrow_records 
+            WHERE book_id = ? AND user_name = ? AND status = ?
+        ''', (book_id, user_name, "已借阅"))
+        
+        result = cursor.fetchone()
+        conn.close()
+        
+        return result['count'] > 0
+
+    def borrow_book(self, book_id: int, user_name: str) -> tuple:
+        conn = self._get_connection()
+        cursor = conn.cursor()
+        
+        if self.has_borrowed_book(book_id, user_name):
+            conn.close()
+            return (False, "你已经借阅过这本书了，请先归还后再借阅。📖")
         
         cursor.execute('SELECT available FROM books WHERE id = ?', (book_id,))
         result = cursor.fetchone()
         
         if not result or result['available'] <= 0:
             conn.close()
-            return False
+            return (False, "这本书已经没有库存了！📚")
         
         cursor.execute('''
             UPDATE books SET available = available - 1 WHERE id = ?
@@ -337,7 +355,7 @@ class DatabaseManager:
         
         conn.commit()
         conn.close()
-        return True
+        return (True, "借阅成功！魔法契约已生效。✨")
 
     def return_book(self, book_id: int, user_name: str) -> bool:
         conn = self._get_connection()

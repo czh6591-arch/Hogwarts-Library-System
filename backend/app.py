@@ -49,18 +49,12 @@ def borrow_book():
     if not book_id:
         return jsonify({"success": False, "message": "缺少书籍ID"}), 400
     
-    success = db_manager.borrow_book(book_id, user_name)
+    success, message = db_manager.borrow_book(book_id, user_name)
     
-    if success:
-        return jsonify({
-            "success": True,
-            "message": "借阅成功！魔法契约已生效。✨"
-        })
-    else:
-        return jsonify({
-            "success": False,
-            "message": "借阅失败！这本书可能已经没有库存了。📚"
-        })
+    return jsonify({
+        "success": success,
+        "message": message
+    })
 
 
 @app.route('/api/return', methods=['POST'])
