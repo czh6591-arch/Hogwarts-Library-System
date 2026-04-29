@@ -8,42 +8,117 @@ class HogwartsLibraryApp {
         this.selectedBook = null;
         this.chatMessages = [];
         this.isTyping = false;
-        
-        this.init();
+        this.isInitialized = false;
     }
 
-    async init() {
-        this.setupEventListeners();
-        this.createMagicParticles();
-        await this.loadCategories();
-        await this.loadBooks();
-        await this.loadChatHistory();
+    async initialize() {
+        if (this.isInitialized) return;
+        
+        console.log('🧙 初始化霍格沃茨图书馆系统...');
+        
+        try {
+            this.setupEventListeners();
+            console.log('✅ 事件监听器已绑定');
+            
+            this.createMagicParticles();
+            console.log('✨ 魔法粒子已创建');
+            
+            await this.loadCategories();
+            console.log('📚 分类已加载');
+            
+            await this.loadBooks();
+            console.log('📖 书籍已加载');
+            
+            await this.loadChatHistory();
+            console.log('💬 聊天历史已加载');
+            
+            this.isInitialized = true;
+            console.log('🎉 霍格沃茨图书馆系统初始化完成！');
+            
+        } catch (error) {
+            console.error('❌ 初始化失败:', error);
+            this.showNotification('系统初始化出错，请刷新页面重试', 'error');
+        }
     }
 
     setupEventListeners() {
+        console.log('🔧 绑定事件监听器...');
+        
         const searchBtn = document.getElementById('searchBtn');
         const searchInput = document.getElementById('searchInput');
-        searchBtn.addEventListener('click', () => this.handleSearch());
-        searchInput.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') this.handleSearch();
-        });
+        
+        if (searchBtn) {
+            searchBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                console.log('🔍 搜索按钮被点击');
+                this.handleSearch();
+            });
+            console.log('✅ 搜索按钮事件已绑定');
+        } else {
+            console.error('❌ 未找到搜索按钮元素');
+        }
+        
+        if (searchInput) {
+            searchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    console.log('🔍 搜索框Enter键被按下');
+                    this.handleSearch();
+                }
+            });
+            console.log('✅ 搜索框Enter事件已绑定');
+        }
 
         const toggleChatBtn = document.getElementById('toggleChatBtn');
         const chatCloseBtn = document.getElementById('chatCloseBtn');
-        toggleChatBtn.addEventListener('click', () => this.toggleChat());
-        chatCloseBtn.addEventListener('click', () => this.toggleChat(false));
+        
+        if (toggleChatBtn) {
+            toggleChatBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                console.log('🧙 魔法顾问按钮被点击');
+                this.toggleChat();
+            });
+            console.log('✅ 魔法顾问按钮事件已绑定');
+        } else {
+            console.error('❌ 未找到魔法顾问按钮元素');
+        }
+        
+        if (chatCloseBtn) {
+            chatCloseBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                this.toggleChat(false);
+            });
+            console.log('✅ 聊天关闭按钮事件已绑定');
+        }
 
         const sendChatBtn = document.getElementById('sendChatBtn');
         const chatInput = document.getElementById('chatInput');
-        sendChatBtn.addEventListener('click', () => this.handleSendChat());
-        chatInput.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') this.handleSendChat();
-        });
+        
+        if (sendChatBtn) {
+            sendChatBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                this.handleSendChat();
+            });
+        }
+        
+        if (chatInput) {
+            chatInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    this.handleSendChat();
+                }
+            });
+        }
 
         const closeDetailBtn = document.getElementById('closeDetailBtn');
         const modalBackdrop = document.getElementById('modalBackdrop');
-        closeDetailBtn.addEventListener('click', () => this.closeBookDetail());
-        modalBackdrop.addEventListener('click', () => this.closeBookDetail());
+        
+        if (closeDetailBtn) {
+            closeDetailBtn.addEventListener('click', () => this.closeBookDetail());
+        }
+        if (modalBackdrop) {
+            modalBackdrop.addEventListener('click', () => this.closeBookDetail());
+        }
 
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
@@ -55,6 +130,8 @@ class HogwartsLibraryApp {
 
     createMagicParticles() {
         const container = document.getElementById('magic-particles');
+        if (!container) return;
+        
         const particleCount = window.innerWidth < 768 ? 20 : 40;
 
         for (let i = 0; i < particleCount; i++) {
@@ -75,11 +152,29 @@ class HogwartsLibraryApp {
     }
 
     async loadCategories() {
+        const categoryButtons = document.getElementById('categoryButtons');
+        if (!categoryButtons) {
+            console.error('未找到分类按钮容器');
+            this.loadDefaultCategories();
+            return;
+        }
+
         try {
-            const response = await fetch(`${API_BASE_URL}/books/categories`);
-            const categories = await response.json();
+            console.log('📡 从API加载分类...');
+            const response = await fetch(`${API_BASE_URL}/books/categories`, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            });
             
-            const categoryButtons = document.getElementById('categoryButtons');
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const categories = await response.json();
+            console.log('✅ 从API获取到分类:', categories);
+            
             categoryButtons.innerHTML = '<button class="category-btn active" data-category="">全部</button>';
             
             categories.forEach(category => {
@@ -90,26 +185,41 @@ class HogwartsLibraryApp {
                 btn.addEventListener('click', () => this.handleCategoryClick(btn));
                 categoryButtons.appendChild(btn);
             });
+            
         } catch (error) {
-            console.error('加载分类失败:', error);
-            this.showNotification('加载分类失败，使用默认分类', 'error');
-            
-            const defaultCategories = ['咒语', '黑魔法', '魔药', '神奇动物'];
-            const categoryButtons = document.getElementById('categoryButtons');
-            
-            defaultCategories.forEach(category => {
-                const btn = document.createElement('button');
-                btn.className = 'category-btn';
-                btn.dataset.category = category;
-                btn.textContent = category;
-                btn.addEventListener('click', () => this.handleCategoryClick(btn));
-                categoryButtons.appendChild(btn);
-            });
+            console.warn('⚠️ 从API加载分类失败，使用默认分类:', error);
+            this.loadDefaultCategories();
         }
+    }
+
+    loadDefaultCategories() {
+        console.log('📚 加载默认分类...');
+        const categoryButtons = document.getElementById('categoryButtons');
+        if (!categoryButtons) return;
+        
+        categoryButtons.innerHTML = '<button class="category-btn active" data-category="">全部</button>';
+        
+        const defaultCategories = ['咒语', '黑魔法', '魔药', '神奇动物'];
+        
+        defaultCategories.forEach(category => {
+            const btn = document.createElement('button');
+            btn.className = 'category-btn';
+            btn.dataset.category = category;
+            btn.textContent = category;
+            btn.addEventListener('click', () => this.handleCategoryClick(btn));
+            categoryButtons.appendChild(btn);
+        });
+        
+        console.log('✅ 默认分类已加载');
     }
 
     async loadBooks() {
         const booksGrid = document.getElementById('booksGrid');
+        if (!booksGrid) {
+            console.error('未找到书籍网格容器');
+            return;
+        }
+        
         booksGrid.innerHTML = `
             <div class="loading-container">
                 <div class="loading-spinner"></div>
@@ -117,6 +227,7 @@ class HogwartsLibraryApp {
         `;
 
         try {
+            console.log('📡 从API加载书籍...');
             let url = `${API_BASE_URL}/books`;
             const params = new URLSearchParams();
             
@@ -131,15 +242,29 @@ class HogwartsLibraryApp {
                 url += '?' + params.toString();
             }
 
-            const response = await fetch(url);
+            console.log('📡 请求URL:', url);
+            const response = await fetch(url, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            });
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
             this.books = await response.json();
+            console.log(`✅ 从API获取到 ${this.books.length} 本书籍`);
             
             this.renderBooks();
+            
         } catch (error) {
-            console.error('加载书籍失败:', error);
+            console.warn('⚠️ 从API加载书籍失败，使用模拟数据:', error);
             this.books = this.getMockBooks();
+            console.log(`📚 使用模拟数据，共 ${this.books.length} 本书籍`);
             this.renderBooks();
-            this.showNotification('使用本地数据演示', 'error');
+            this.showNotification('使用本地演示数据（后端未启动或连接失败）', 'error');
         }
     }
 
@@ -210,6 +335,50 @@ class HogwartsLibraryApp {
                 stock: 2,
                 available: 2,
                 cover_url: "/images/book6.jpg"
+            },
+            {
+                id: 7,
+                title: "《魔法药剂与药水》",
+                author: "阿森尼·吉格",
+                category: "魔药",
+                rarity: "普通",
+                description: "霍格沃茨魔药课基础教材，包含各种基础魔药的配方和制作方法。",
+                stock: 12,
+                available: 12,
+                cover_url: "/images/book7.jpg"
+            },
+            {
+                id: 8,
+                title: "《妖怪们的妖怪书》",
+                author: "纽特·斯卡曼德",
+                category: "神奇动物",
+                rarity: "稀有",
+                description: "一本会自己动的书，介绍了危险的神奇动物，需要特别提醒读者注意安全。",
+                stock: 4,
+                available: 4,
+                cover_url: "/images/book8.jpg"
+            },
+            {
+                id: 9,
+                title: "《标准咒语·中级》",
+                author: "米兰达·戈沙克",
+                category: "咒语",
+                rarity: "普通",
+                description: "霍格沃茨三至四年级教材，包含更多进阶咒语，如'守护神咒'等。",
+                stock: 7,
+                available: 7,
+                cover_url: "/images/book9.jpg"
+            },
+            {
+                id: 10,
+                title: "《标准咒语·高级》",
+                author: "米兰达·戈沙克",
+                category: "咒语",
+                rarity: "稀有",
+                description: "霍格沃茨五至七年级教材，包含高级咒语和复杂咒语的高级应用。",
+                stock: 3,
+                available: 3,
+                cover_url: "/images/book10.jpg"
             }
         ];
     }
@@ -218,7 +387,14 @@ class HogwartsLibraryApp {
         const booksGrid = document.getElementById('booksGrid');
         const bookCount = document.getElementById('bookCount');
         
-        bookCount.textContent = `${this.books.length} 本书籍`;
+        if (!booksGrid) {
+            console.error('未找到书籍网格容器');
+            return;
+        }
+        
+        if (bookCount) {
+            bookCount.textContent = `${this.books.length} 本书籍`;
+        }
 
         if (this.books.length === 0) {
             booksGrid.innerHTML = `
@@ -237,18 +413,20 @@ class HogwartsLibraryApp {
             const bookId = parseInt(card.dataset.bookId);
             const book = this.books.find(b => b.id === bookId);
             
-            card.addEventListener('click', (e) => {
-                if (!e.target.closest('.borrow-btn')) {
-                    this.openBookDetail(book);
-                }
-            });
-
-            const borrowBtn = card.querySelector('.borrow-btn');
-            if (borrowBtn) {
-                borrowBtn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    this.handleBorrow(book);
+            if (book) {
+                card.addEventListener('click', (e) => {
+                    if (!e.target.closest('.borrow-btn')) {
+                        this.openBookDetail(book);
+                    }
                 });
+
+                const borrowBtn = card.querySelector('.borrow-btn');
+                if (borrowBtn) {
+                    borrowBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        this.handleBorrow(book);
+                    });
+                }
             }
         });
     }
@@ -299,12 +477,16 @@ class HogwartsLibraryApp {
         button.classList.add('active');
 
         this.currentCategory = button.dataset.category;
+        console.log('📂 选择分类:', this.currentCategory);
         this.loadBooks();
     }
 
     handleSearch() {
         const searchInput = document.getElementById('searchInput');
+        if (!searchInput) return;
+        
         this.currentKeyword = searchInput.value.trim();
+        console.log('🔍 搜索关键词:', this.currentKeyword);
         this.loadBooks();
     }
 
@@ -312,6 +494,8 @@ class HogwartsLibraryApp {
         this.selectedBook = book;
         const modal = document.getElementById('bookDetailModal');
         const detailContent = document.getElementById('bookDetailContent');
+        
+        if (!modal || !detailContent) return;
         
         const isAvailable = book.available > 0;
         const coverEmoji = this.getBookCoverEmoji(book.category);
@@ -362,7 +546,9 @@ class HogwartsLibraryApp {
 
     closeBookDetail() {
         const modal = document.getElementById('bookDetailModal');
-        modal.classList.remove('active');
+        if (modal) {
+            modal.classList.remove('active');
+        }
         document.body.style.overflow = '';
         this.selectedBook = null;
     }
@@ -400,7 +586,7 @@ class HogwartsLibraryApp {
                 this.showNotification(result.message, 'error');
             }
         } catch (error) {
-            console.error('借阅失败:', error);
+            console.warn('借阅API调用失败，使用模拟模式:', error);
             book.available--;
             this.showNotification('借阅成功！魔法契约已生效。✨', 'success');
             
@@ -414,11 +600,19 @@ class HogwartsLibraryApp {
 
     toggleChat(forceState = null) {
         const chatContainer = document.getElementById('chatContainer');
+        if (!chatContainer) {
+            console.error('未找到聊天容器元素');
+            return;
+        }
+        
         const isActive = chatContainer.classList.contains('active');
         const shouldOpen = forceState !== null ? forceState : !isActive;
 
+        console.log(`💬 切换聊天界面: ${shouldOpen ? '打开' : '关闭'}`);
+
         if (shouldOpen) {
             chatContainer.classList.add('active');
+            console.log('✅ 聊天界面已打开');
         } else {
             chatContainer.classList.remove('active');
         }
@@ -449,6 +643,8 @@ class HogwartsLibraryApp {
 
     async handleSendChat() {
         const chatInput = document.getElementById('chatInput');
+        if (!chatInput) return;
+        
         const message = chatInput.value.trim();
 
         if (!message || this.isTyping) {
@@ -477,7 +673,7 @@ class HogwartsLibraryApp {
             
             await this.typewriterEffect(result.ai_response);
         } catch (error) {
-            console.error('聊天失败:', error);
+            console.warn('聊天API调用失败，使用模拟回复:', error);
             this.hideThinkingIndicator();
             
             const mockResponse = this.getMockAIResponse(message);
@@ -520,11 +716,13 @@ class HogwartsLibraryApp {
             return "不用客气，年轻的魔法师！我很乐意为你提供帮助。如果还有其他问题，随时问我。✨";
         }
         
-        return "我理解你问的是关于魔法的问题。作为霍格沃茨图书馆的魔法顾问，我可以帮你：\n\n📚 推荐魔法书籍\n❓ 解答书籍相关问题\n🔍 帮助你找到需要的资料\n\n你可以问我：\n- "推荐一些魔药书"\n- "这本书适合初学者吗？"\n- "有哪些稀有书籍？"\n- "黑魔法方面有什么书？"\n\n或者直接告诉我你感兴趣的主题，我来为你推荐合适的书籍！🪄✨";
+        return "我理解你问的是关于魔法的问题。作为霍格沃茨图书馆的魔法顾问，我可以帮你：\n\n📚 推荐魔法书籍\n❓ 解答书籍相关问题\n🔍 帮助你找到需要的资料\n\n你可以问我：\n- '推荐一些魔药书'\n- '这本书适合初学者吗？'\n- '有哪些稀有书籍？'\n- '黑魔法方面有什么书？'\n\n或者直接告诉我你感兴趣的主题，我来为你推荐合适的书籍！🪄✨";
     }
 
     addChatMessage(content, type, animate = true) {
         const chatMessages = document.getElementById('chatMessages');
+        if (!chatMessages) return null;
+        
         const messageDiv = document.createElement('div');
         messageDiv.className = `message ${type}-message`;
 
@@ -545,6 +743,8 @@ class HogwartsLibraryApp {
 
     showThinkingIndicator() {
         const chatMessages = document.getElementById('chatMessages');
+        if (!chatMessages) return;
+        
         const indicatorDiv = document.createElement('div');
         indicatorDiv.className = 'message ai-message';
         indicatorDiv.id = 'thinkingIndicator';
@@ -574,6 +774,8 @@ class HogwartsLibraryApp {
 
     async typewriterEffect(text) {
         const messageElement = this.addChatMessage('', 'ai', false);
+        if (!messageElement) return;
+        
         const chatMessages = document.getElementById('chatMessages');
         
         const lines = text.split('\n');
@@ -583,7 +785,9 @@ class HogwartsLibraryApp {
             for (let i = 0; i < line.length; i++) {
                 currentText += line[i];
                 messageElement.innerHTML = currentText.replace(/\n/g, '<br>');
-                chatMessages.scrollTop = chatMessages.scrollHeight;
+                if (chatMessages) {
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                }
                 await this.delay(20);
             }
             currentText += '\n';
@@ -598,6 +802,11 @@ class HogwartsLibraryApp {
 
     showNotification(message, type = 'success') {
         const container = document.getElementById('notificationContainer');
+        if (!container) {
+            console.log(`📢 通知 [${type}]: ${message}`);
+            return;
+        }
+        
         const notification = document.createElement('div');
         notification.className = `notification ${type}`;
 
@@ -619,6 +828,16 @@ class HogwartsLibraryApp {
     }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-    new HogwartsLibraryApp();
-});
+console.log('🧙 霍格沃茨图书馆系统脚本已加载');
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+        console.log('📜 DOMContentLoaded 事件触发');
+        const app = new HogwartsLibraryApp();
+        app.initialize();
+    });
+} else {
+    console.log('📜 DOM 已就绪，立即初始化');
+    const app = new HogwartsLibraryApp();
+    app.initialize();
+}
