@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>霍格沃茨图书馆 | Hogwarts Library</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="magic-particles" class="particles-container"></div>
+    
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span class="logo-icon">📚</span>
+                <h1>霍格沃茨图书馆</h1>
+                <span class="subtitle">Hogwarts Library</span>
+            </div>
+            <div class="header-actions">
+                <button class="magic-btn chat-toggle-btn" id="toggleChatBtn">
+                    <span class="btn-icon">🧙</span>
+                    <span>魔法顾问</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <section class="search-section">
+            <div class="search-container">
+                <div class="search-input-wrapper">
+                    <span class="search-icon">🔍</span>
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        placeholder="搜索魔法书籍、咒语、魔药..."
+                        class="search-input"
+                    >
+                </div>
+                <button class="magic-btn search-btn" id="searchBtn">
+                    施展搜索咒
+                </button>
+            </div>
+            
+            <div class="category-filter">
+                <h3>📖 分类筛选</h3>
+                <div class="category-buttons" id="categoryButtons">
+                    <button class="category-btn active" data-category="">全部</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="books-section">
+            <div class="section-header">
+                <h2>📚 魔法书籍收藏</h2>
+                <span class="book-count" id="bookCount">0 本书籍</span>
+            </div>
+            <div class="books-grid" id="booksGrid">
+            </div>
+        </section>
+    </main>
+
+    <div class="book-detail-modal" id="bookDetailModal">
+        <div class="modal-backdrop" id="modalBackdrop"></div>
+        <div class="book-detail-container" id="bookDetailContainer">
+            <button class="close-btn" id="closeDetailBtn">✕</button>
+            <div class="book-detail-content" id="bookDetailContent">
+            </div>
+        </div>
+    </div>
+
+    <div class="chat-container" id="chatContainer">
+        <div class="chat-header">
+            <div class="chat-avatar">🧙‍♂️</div>
+            <div class="chat-title">
+                <h3>魔法顾问</h3>
+                <span class="online-status">在线</span>
+            </div>
+            <button class="chat-close-btn" id="chatCloseBtn">✕</button>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="message ai-message">
+                <div class="message-avatar">🧙‍♂️</div>
+                <div class="message-content">
+                    <div class="typing-animation" id="welcomeMessage">
+                        欢迎来到霍格沃茨图书馆，年轻的魔法师！我是这里的魔法顾问。有什么我可以帮助你的吗？✨
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="chat-input-container">
+            <input 
+                type="text" 
+                id="chatInput" 
+                placeholder="问我关于魔法书籍的问题..."
+                class="chat-input"
+            >
+            <button class="magic-btn send-btn" id="sendChatBtn">
+                发送
+            </button>
+        </div>
+    </div>
+
+    <div class="notification-container" id="notificationContainer"></div>
+
+    <footer class="footer">
+        <p>🏰 霍格沃茨图书馆 | 魔法世界知识的殿堂</p>
+        <p class="footer-quote">"魔法就在书本之中，等待着被发现..."</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
